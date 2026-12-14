@@ -42,6 +42,15 @@ USER root
 RUN install-dependencies features moveit
 USER brain
 
+FROM core AS perception
+ARG TORCH_VERSION
+ARG TORCHVISION_VERSION
+ARG ULTRALYTICS_VERSION
+USER root
+RUN install-dependencies features perception \
+    && mkdir -p /models && chown brain:brain /models
+USER brain
+
 FROM core AS full
 ARG ROS2_CONTROL_VERSION
 ARG ROS2_CONTROLLERS_VERSION
