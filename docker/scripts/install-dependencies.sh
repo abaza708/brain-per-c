@@ -64,8 +64,12 @@ case "${1:-}" in
             pip install --no-cache-dir --break-system-packages \
                 --index-url https://download.pytorch.org/whl/cpu \
                 "torch${TORCH_VERSION:+==$TORCH_VERSION}" "torchvision${TORCHVISION_VERSION:+==$TORCHVISION_VERSION}"
-            pip install --no-cache-dir --break-system-packages \
-                "ultralytics${ULTRALYTICS_VERSION:+==$ULTRALYTICS_VERSION}"
+            # Debian-installed packages (typing_extensions, urllib3, requests, ...) have no pip RECORD
+            # file, so pip cannot replace them. Install over them into /usr/local instead, and keep
+            # numpy at the system version so ROS Python packages keep the ABI they were built against.
+            system_numpy="$(python3 -c 'import numpy; print(numpy.__version__)')"
+            pip install --no-cache-dir --break-system-packages --ignore-installed \
+                "ultralytics${ULTRALYTICS_VERSION:+==$ULTRALYTICS_VERSION}" "numpy==${system_numpy}"
         fi
         ;;
     build)
