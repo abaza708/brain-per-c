@@ -79,6 +79,13 @@ USER brain
 CMD ["sleep", "infinity"]
 
 FROM ${DEPENDENCY_IMAGE} AS runtime
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends libgl1 && rm -rf /var/lib/apt/lists/*
+# YOLO-World needs OpenAI CLIP (ultralytics fork) at runtime; --no-deps keeps torch/numpy untouched.
+RUN apt-get update && apt-get install -y --no-install-recommends git \
+    && pip install --no-cache-dir --break-system-packages --no-deps git+https://github.com/ultralytics/CLIP.git \
+    && pip install --no-cache-dir --break-system-packages ftfy regex tqdm \
+    && apt-get purge -y git && rm -rf /var/lib/apt/lists/*
 COPY --from=build --chown=brain:brain /workspace/install/ /workspace/install/
 USER brain
 CMD ["sleep", "infinity"]
